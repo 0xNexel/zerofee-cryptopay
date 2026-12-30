@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ZeroFee CryptoPay — Панель управления</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div id="auth-view" class="auth-card hidden">
+    <div class="brand" style="margin-bottom: 18px;">
+      <div class="brand-icon">ZF</div>
+      <div>
+        <div class="brand-title">ZeroFee CryptoPay</div>
+        <div class="brand-sub">Self-hosted USDT • TON &amp; TRC20</div>
+      </div>
+    </div>
+    <div class="auth-title">Вход в панель</div>
+    <div class="auth-desc">Введите ваш <span class="mono">API_KEY</span> из файла <span class="mono">.env</span>. Ключ хранится только в текущей сессии браузера.</div>
+    <div id="auth-error" class="alert alert-err hidden"></div>
+    <form id="auth-form">
+      <div class="field">
+        <label for="api-key-input">Admin API Key</label>
+        <input id="api-key-input" type="password" placeholder="Введите API_KEY..." autocomplete="off" required>
+      </div>
+      <button type="submit" class="btn btn-primary">Войти</button>
+    </form>
+  </div>
+
+  <div id="app-view" class="shell hidden">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">ZF</div>
+        <div>
+          <div class="brand-title">ZeroFee CryptoPay</div>
+          <div class="brand-sub">0% комиссий &bull; Без KYC &bull; Прямой приём USDT (TON + TRC20)</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <div id="watcher-pill" class="status-pill"><span class="status-dot"></span><span id="watcher-text">RPC Watcher: Active</span></div>
+        <button id="refresh-btn" class="btn btn-sm btn-ghost" type="button">Обновить</button>
+        <button id="logout-btn" class="btn btn-sm btn-ghost" type="button">Выйти</button>
+      </div>
+    </header>
+
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Оборот (оплачено)</div>
+        <div id="kpi-volume" class="kpi-value">0.00 USDT</div>
+        <div id="kpi-volume-split" class="kpi-meta">TON: 0.00 &bull; TRC20: 0.00</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Оплачено счетов</div>
+        <div id="kpi-paid" class="kpi-value">0</div>
+        <div id="kpi-total" class="kpi-meta">Всего создано: 0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Ожидают оплаты</div>
+        <div id="kpi-pending" class="kpi-value">0</div>
+        <div id="kpi-expired" class="kpi-meta">Истекло: 0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Доставка вебхуков</div>
+        <div id="kpi-wh-rate" class="kpi-value">100%</div>
+        <div id="kpi-wh-total" class="kpi-meta">Всего отправок: 0</div>
+      </div>
+    </section>
+
+    <div class="nav-row">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="invoices" type="button">Инвойсы</button>
+        <button class="tab-btn" data-tab="webhooks" type="button">Логи вебхуков</button>
+        <button class="tab-btn" data-tab="sdk" type="button">Интеграция (aiogram 3)</button>
+      </div>
+      <div id="invoices-filters" class="filters">
+        <select id="filter-network" style="width: 120px;">
+          <option value="">Все сети</option>
+          <option value="TON">TON</option>
+          <option value="TRC20">TRC20</option>
+        </select>
+        <select id="filter-status" style="width: 145px;">
+          <option value="">Все статусы</option>
+          <option value="pending">Pending</option>
+          <option value="paid">Paid</option>
+          <option value="expired">Expired</option>
+          <option value="cancelled">Cancelled</option>
+        </select>
+      </div>
+    </div>
+
+    <section id="tab-invoices" class="workspace-grid">
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">Последние счета</div>
+          <span class="kpi-meta mono">Atomic SQLite WAL &bull; UNIQUE(network, tx_hash)</span>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Счёт / Заказ</th>
+                <th>Сеть</th>
+                <th>К оплате</th>
+                <th>Memo / TX</th>
+                <th>Статус</th>
+                <th>Действия</th>
+              </tr>
+            </thead>
+            <tbody id="invoices-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">Создать тестовый счёт</div>
+        </div>
+        <div class="panel-body">
+          <div id="create-alert" class="alert hidden"></div>
+          <form id="create-form">
+            <div class="field">
+              <label for="inv-order">Order ID</label>
+              <input id="inv-order" type="text" placeholder="order:1042:pro" required>
+            </div>
+            <div class="field">
+              <label for="inv-network">Сеть USDT</label>
+              <select id="inv-network">
+                <option value="TON">TON (Jetton + Memo)</option>
+                <option value="TRC20">TRC20 (уникальная сумма)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="inv-amount">Сумма (USDT)</label>
+              <input id="inv-amount" type="text" placeholder="15.00" required>
+            </div>
+            <div class="field">
+              <label for="inv-desc">Описание (необязательно)</label>
+              <input id="inv-desc" type="text" placeholder="Подписка Pro (30 дней)">
+            </div>
+            <div class="field">
+              <label for="inv-webhook">Webhook URL (необязательно)</label>
+              <input id="inv-webhook" type="url" placeholder="https://bot.example.com/webhook/zerofee">
+            </div>
+            <button type="submit" class="btn btn-primary">Создать счёт</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-webhooks" class="panel hidden">
+      <div class="panel-head">
+        <div class="panel-title">Журнал исходящих HMAC-вебхуков</div>
+        <span class="kpi-meta mono">X-ZeroFee-Signature &bull; SSRF Guard Active</span>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Инвойс</th>
+              <th>Событие</th>
+              <th>Target URL</th>
+              <th>HTTP</th>
+              <th>Попытка</th>
+              <th>Статус</th>
+              <th>Время</th>
+            </tr>
+          </thead>
+          <tbody id="webhooks-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-sdk" class="panel hidden">
+      <div class="panel-head">
+        <div class="panel-title">Готовое подключение к боту на aiogram 3 + проверка подписи</div>
+        <span class="kpi-meta mono">sdk/zerofee_client.py</span>
+      </div>
+      <div class="panel-body">
+        <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">
+          Создание инвойса и атомарная проверка HMAC-SHA256 подписи вебхука (с защитой от replay-атак по <span class="mono">X-ZeroFee-Timestamp</span>):
+        </p>
+        <div id="sdk-snippet" class="code-block"></div>
+      </div>
+    </section>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

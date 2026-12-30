@@ -1,0 +1,17 @@
+services:
+  zerofee:
+    build: .
+    container_name: zerofee-cryptopay
+    restart: unless-stopped
+    env_file:
+      - .env
+    # Bound to loopback ONLY so Docker never bypasses UFW; place behind Nginx/Caddy TLS
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./data:/app/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true

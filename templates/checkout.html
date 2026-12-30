@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ZeroFee CryptoPay — Оплата счёта</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <main class="checkout-wrap">
+    <div class="checkout-card">
+      <div class="checkout-head">
+        <div class="brand">
+          <div class="brand-icon" style="width:34px;height:34px;font-size:14px;">ZF</div>
+          <div>
+            <div class="brand-title" style="font-size:17px;">ZeroFee CryptoPay</div>
+            <div class="brand-sub">Прямой перевод без комиссий шлюза</div>
+          </div>
+        </div>
+        <span id="co-network" class="badge badge-ton">TON</span>
+      </div>
+
+      <div id="co-error" class="checkout-body hidden">
+        <div class="alert alert-err" id="co-error-text">Счёт не найден</div>
+      </div>
+
+      <div id="co-content" class="checkout-body hidden">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+          <span id="co-desc" style="font-size:14px;font-weight:700;color:var(--text-bright);">Оплата заказа</span>
+          <span id="co-status" class="badge badge-pending">Ожидает оплаты</span>
+        </div>
+
+        <div class="amount-hero">
+          <div class="amount-caption">Отправьте точную сумму</div>
+          <div id="co-amount" class="amount-number mono">0.00 USDT</div>
+          <button id="copy-amount" class="btn btn-sm" type="button">Скопировать сумму</button>
+        </div>
+
+        <div class="detail-box">
+          <div class="detail-label">Адрес кошелька получателя</div>
+          <div class="detail-row">
+            <span id="co-wallet" class="detail-value">—</span>
+            <button id="copy-wallet" class="btn btn-sm" type="button" style="flex-shrink:0;">Копировать</button>
+          </div>
+        </div>
+
+        <div id="co-memo-box" class="detail-box hidden">
+          <div class="detail-label">Обязательный Memo / Комментарий (TON)</div>
+          <div class="detail-row">
+            <span id="co-memo" class="detail-value" style="color:#22d3ee;font-size:15px;font-weight:800;">—</span>
+            <button id="copy-memo" class="btn btn-sm" type="button" style="flex-shrink:0;">Копировать</button>
+          </div>
+        </div>
+
+        <div id="co-note" class="warn-box"></div>
+
+        <div id="co-paid-box" class="alert alert-ok hidden" style="margin-top:14px;">
+          Платёж подтверждён в блокчейне! Можно закрыть эту страницу.
+        </div>
+
+        <div style="margin-top:14px;">
+          <a id="co-return-link" class="btn btn-primary hidden" href="#">Вернуться в магазин</a>
+        </div>
+      </div>
+
+      <div class="checkout-foot">
+        <span id="co-invoice-id" class="mono">inv_...</span>
+        <span id="co-timer" class="mono">Осталось: —</span>
+      </div>
+    </div>
+  </main>
+
+  <script src="/static/checkout.js"></script>
+</body>
+</html>
