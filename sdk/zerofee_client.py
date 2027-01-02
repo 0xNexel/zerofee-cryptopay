@@ -1,4 +1,4 @@
-"""Drop-in async Python client and webhook verifier for ZeroFee CryptoPay."""
+"""Drop-in async Python client and webhook verifiers for ZeroFee CryptoPay v3.0."""
 
 from __future__ import annotations
 
@@ -35,8 +35,21 @@ def verify_webhook_signature(
     return hmac.compare_digest(expected, signature.strip().lower())
 
 
+def verify_cryptobot_signature(
+    raw_body: bytes,
+    signature: str | None,
+    api_key: str,
+) -> bool:
+    """Verify ``Crypto-Pay-API-Signature``: HMAC-SHA256(key=SHA256(api_key), msg=raw_body)."""
+    if not signature or not api_key:
+        return False
+    secret = hashlib.sha256(api_key.encode("utf-8")).digest()
+    expected = hmac.new(secret, raw_body, hashlib.sha256).hexdigest()
+    return hmac.compare_digest(expected, signature.strip().lower())
+
+
 class ZeroFeeClient:
-    """Minimal async API client for ZeroFee CryptoPay (compatible with aiogram 3 & FastAPI)."""
+    """Minimal async API client for ZeroFee CryptoPay v3.0 (aiogram 3 & FastAPI)."""
 
     def __init__(
         self,
@@ -64,7 +77,10 @@ class ZeroFeeClient:
         *,
         order_id: str,
         network: str,
-        amount_usdt: str,
+        amount_usdt: str | None = None,
+        fiat_currency: str | None = None,
+        fiat_amount: str | None = None,
+        promo_code: str | None = None,
         description: str | None = None,
         webhook_url: str | None = None,
         return_url: str | None = None,
@@ -73,8 +89,15 @@ class ZeroFeeClient:
         payload: dict[str, Any] = {
             "order_id": order_id,
             "network": network,
-            "amount_usdt": str(amount_usdt),
         }
+        if amount_usdt is not None:
+            payload["amount_usdt"] = str(amount_usdt)
+        if fiat_currency is not None:
+            payload["fiat_currency"] = fiat_currency
+        if fiat_amount is not None:
+            payload["fiat_amount"] = str(fiat_amount)
+        if promo_code is not None:
+            payload["promo_code"] = promo_code
         if description is not None:
             payload["description"] = description
         if webhook_url is not None:
@@ -92,6 +115,109 @@ class ZeroFeeClient:
     async def get_invoice(self, invoice_id: str) -> dict[str, Any]:
         async with self._client() as client:
             resp = await client.get(f"/api/v1/invoices/{invoice_id}")
+            resp.raise_for_status()
+            return resp.json()
+
+    async def create_payment_link(
+        self,
+        *,
+        slug: str,
+        title: str,
+        pricing_mode: str = "fixed",
+        amount_usdt: str | None = None,
+        fiat_currency: str | None = None,
+        fiat_amount: str | None = None,
+        allowed_networks: list[str] | None = None,
+        description: str | None = None,
+        webhook_url: str | None = None,
+        return_url: str | None = None,
+    ) -> dict[str, Any]:
+        payload: dict[str, Any] = {
+            "slug": slug,
+            "title": title,
+            "pricing_mode": pricing_mode,
+        }
+        if amount_usdt is not None:
+            payload["amount_usdt"] = str(amount_usdt)
+        if fiat_currency is not None:
+            payload["fiat_currency"] = fiat_currency
+        if fiat_amount is not None:
+            payload["fiat_amount"] = str(fiat_amount)
+        if allowed_networks is not None:
+            payload["allowed_networks"] = allowed_networks
+        if description is not None:
+            payload["description"] = description
+        if webhook_url is not None:
+            payload["webhook_url"] = webhook_url
+        if return_url is not None:
+            payload["return_url"] = return_url
+
+        async with self._client() as client:
+            resp = await client.post("/api/v1/links", json=payload)
+            resp.raise_for_status()
+            return resp.json()
+
+    async def create_promo(
+        self,
+        *,
+        code: str,
+        discount_type: str,
+        discount_value: str,
+        max_uses: int | None = None,
+        expires_at: int | None = None,
+    ) -> dict[str, Any]:
+        payload: dict[str, Any] = {
+            "code": code,
+            "discount_type": discount_type,
+            "discount_value": str(discount_value),
+        }
+        if max_uses is not None:
+            payload["max_uses"] = max_uses
+        if expires_at is not None:
+            payload["expires_at"] = expires_at
+        async with self._client() as client:
+            resp = await client.post("/api/v1/promos", json=payload)
+            resp.raise_for_status()
+            return resp.json()
+
+    async def create_check(
+        self,
+        *,
+        network: str,
+        amount_usdt: str,
+        max_activations: int = 1,
+        pin_code: str | None = None,
+        description: str | None = None,
+        webhook_url: str | None = None,
+        ttl_seconds: int | None = None,
+    ) -> dict[str, Any]:
+        payload: dict[str, Any] = {
+            "network": network,
+            "amount_usdt": str(amount_usdt),
+            "max_activations": max_activations,
+        }
+        if pin_code is not None:
+            payload["pin_code"] = pin_code
+        if description is not None:
+            payload["description"] = description
+        if webhook_url is not None:
+            payload["webhook_url"] = webhook_url
+        if ttl_seconds is not None:
+            payload["ttl_seconds"] = ttl_seconds
+        async with self._client() as client:
+            resp = await client.post("/api/v1/checks", json=payload)
+            resp.raise_for_status()
+            return resp.json()
+
+    async def list_checks(self) -> list[dict[str, Any]]:
+        async with self._client() as client:
+            resp = await client.get("/api/v1/checks")
+            resp.raise_for_status()
+            return resp.json()
+
+    async def get_rates(self) -> dict[str, Any]:
+        async with self._client() as client:
+            resp = await client.get("/api/v1/rates")
             resp.raise_for_status()
             return resp.json()
 

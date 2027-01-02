@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>ZeroFee Pay — Получение выплаты</title>
+  <link rel="stylesheet" href="/static/fonts/font.css">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <main class="public-shell">
+    <div class="public-card public-card-narrow">
+      <header class="public-head">
+        <div class="brand">
+          <div class="brand-mark">ZF</div>
+          <div>
+            <div class="brand-name">ZeroFee Pay</div>
+            <div class="brand-sub">Активация чека</div>
+          </div>
+        </div>
+        <div class="public-head-actions">
+          <button id="theme-toggle" class="btn btn-sm" type="button">Тёмная</button>
+          <span id="chk-net-tag" class="net-chip">TON</span>
+        </div>
+      </header>
+
+      <div id="chk-error" class="public-body hidden">
+        <div id="chk-error-text" class="alert alert-err">Чек не найден или уже закрыт.</div>
+      </div>
+
+      <div id="chk-content" class="public-body hidden">
+        <div class="co-header-row">
+          <h1 id="chk-title" class="co-order-title">Получение выплаты</h1>
+          <span id="chk-status" class="badge badge-active">Активен</span>
+        </div>
+
+        <div class="copy-block">
+          <div class="field-label">Номинал одной активации</div>
+          <div id="chk-amount" class="pay-amount mono">0.00 USDT</div>
+          <div id="chk-left" class="pay-sub">Осталось активаций: —</div>
+        </div>
+
+        <div id="chk-claim-ok" class="alert alert-ok hidden"></div>
+
+        <form id="chk-claim-form">
+          <div id="chk-pin-field" class="field hidden">
+            <label for="claim-pin">PIN-код чека</label>
+            <input id="claim-pin" type="password" maxlength="16" placeholder="Введите PIN">
+          </div>
+          <div class="field">
+            <label for="claim-addr">Адрес вашего кошелька</label>
+            <input id="claim-addr" class="mono" type="text" required minlength="8" maxlength="128" placeholder="UQ... / T... / 0x...">
+          </div>
+          <div class="field">
+            <label for="claim-contact">Контакт / @username (необязательно)</label>
+            <input id="claim-contact" type="text" maxlength="64" placeholder="@username">
+          </div>
+          <div id="chk-submit-err" class="alert alert-err hidden"></div>
+          <button id="chk-submit-btn" type="submit" class="btn btn-primary btn-full">Активировать чек</button>
+        </form>
+      </div>
+
+      <footer class="public-foot">
+        <span id="chk-code-label" class="mono">CQ-...</span>
+        <span class="mono">Прямая выплата владельцем</span>
+      </footer>
+    </div>
+  </main>
+
+  <script src="/static/check.js"></script>
+</body>
+</html>

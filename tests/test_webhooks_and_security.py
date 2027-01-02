@@ -62,7 +62,7 @@ def test_return_url_blocks_javascript_and_protocol_relative():
             validate_return_url(bad)
 
 
-def test_prod_config_refuses_demo_mode_and_private_webhooks(tmp_path: pathlib.Path):
+def test_prod_config_refuses_weak_secrets_and_private_webhooks(tmp_path: pathlib.Path):
     with pytest.raises(ValueError):
         Settings(
             app_env="prod",
@@ -76,8 +76,22 @@ def test_prod_config_refuses_demo_mode_and_private_webhooks(tmp_path: pathlib.Pa
             invoice_ttl_seconds=1800,
             watcher_interval_seconds=12,
             watcher_enabled=False,
+            allow_private_webhooks=True,
+        ).validate()
+    with pytest.raises(ValueError):
+        Settings(
+            app_env="prod",
+            database_path=str(tmp_path / "p.db"),
+            api_key="change-me-short-key",
+            webhook_secret="b" * 32,
+            ton_wallet_address=TEST_TON_WALLET,
+            trc20_wallet_address="",
+            toncenter_api_key="",
+            tron_pro_api_key="",
+            invoice_ttl_seconds=1800,
+            watcher_interval_seconds=12,
+            watcher_enabled=False,
             allow_private_webhooks=False,
-            demo_mode=True,
         ).validate()
 
 

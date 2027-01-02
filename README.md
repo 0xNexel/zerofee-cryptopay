@@ -1,44 +1,34 @@
-# ZeroFee CryptoPay
+# ZeroFee CryptoPay v3.0
 
-Self-hosted, **0% fee, no-KYC** USDT payment gateway for **TON (Jetton)** and **TRON (TRC20)** — built with **FastAPI**, an **atomic SQLite WAL ledger**, **HMAC-SHA256 webhooks with SSRF protection**, a **dark-mode Web UI & hosted Checkout page**, and a drop-in **`aiogram 3` SDK**.
+Self-hosted, **0% fee, no-KYC** non-custodial alternative to `@CryptoBot` for **TON (USDT Jetton)**, **TON Native**, **TRON (TRC20 USDT)**, and **BSC (BEP20 USDT)** — built with **FastAPI**, **atomic SQLite WAL ledger**, **local SVG QR codes**, **SSE live Checkout**, **partial payments**, **Crypto Checks with PINs**, **Promo Codes**, **reusable Payment Links**, **drop-in Crypto Pay API compatibility**, and a **Swiss Clearing Ledger UI** (Public Sans, dark/light themes, native `<dialog>` inspector, responsive container-query tables).
 
-> Funds go straight to your own non-custodial wallets. No intermediaries, no API percentage fees, no frozen merchant balances.
+## Key Features in v3.0
 
-## Key Features
+- **4 Non-Custodial Networks:** `TON` (USDT Jetton + Memo), `TON_NATIVE` (nanoTON + Memo + Tonkeeper URI), `TRC20` (exact micro-USDT suffix), and `BEP20` (BSC `eth_getLogs` strictly checking official USDT contract `0x55d398326f99059fF775485246999027B3197955`).
+- **Partial Payments (`partially_paid`):** Multi-leg `invoice_payments` ledger (`UNIQUE(network, tx_hash)`), live remaining-balance progress strip, and auto-updated QR code encoding the remaining balance (`ALLOW_PARTIAL_PAYMENTS=true`).
+- **Crypto Checks / Vouchers (`/c/{code}`):** Single or multi-activation checks with optional salted SHA-256 PIN codes, atomic `claim_check_atomic` race protection, payout queue with TX hash tracking, and `check.claimed` webhooks.
+- **Promo Codes:** Percent (`1–95%`) or fixed USDT discounts with atomic `max_uses` limits, live preview endpoint, and checkout integration on both API and `/l/{slug}` Payment Links.
+- **Full `@CryptoBot` Compatibility (`/cryptobot/api`):** `getMe`, `getBalance`, `getCurrencies`, `getStats`, `createInvoice`, `getInvoices`, `deleteInvoice`, `createCheck`, `getChecks`, `deleteCheck`, `getExchangeRates`, plus dual `X-ZeroFee-Signature` + `Crypto-Pay-API-Signature` webhook headers.
+- **Real-Time SSE Checkout (`/pay/{id}`):** Server-Sent Events (`/events`) with graceful polling fallback, local `segno` SVG QR, Tonkeeper deep link, RU/EN switch, and dark/light theme support.
+- **Admin Dashboard (Swiss Clearing Ledger):** Left navigation rail, self-hosted Public Sans typography, 7-day UTC settlement SVG bar chart (USDT and TON kept strictly separate), native `<dialog closedby="any">` Invoice Inspector, Telegram admin alerts, and formula-injection-safe CSV export.
+- **Hardened Security:** Zero `float()` money math, `BEGIN IMMEDIATE` atomic state transitions, anti-spoof contract allowlists, SSRF-safe webhooks (`follow_redirects=False`), strict CSP (`script-src 'self'; style-src 'self'; font-src 'self' data:;`), zero `innerHTML`, zero inline styles, zero emojis.
 
-- **TON USDT (Jetton) + TRON TRC20:**
-  - On **TON**, each invoice gets a unique cryptographic memo (`ZF-XXXXXXXXXX`).
-  - On **TRC20**, each pending invoice gets a unique micro-USDT suffix (`+0.000001..0.000999 USDT`) — no memo required.
-- **Anti-Spoof Token Verification:** Strictly checks official mainnet USDT contracts only (`TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t` on TRON and `EQCxE6mUtQJKFnGfaROTKOt1lZbDiiX1kCixRv7Nw2Id_sDs` on TON). Fake tokens with ticker `USDT` are rejected.
-- **Zero `float` Money Math:** All amounts are parsed via `Decimal` (`ROUND_HALF_UP`) and stored as integer **micro-USDT** (`1 USDT = 1_000_000`).
-- **Atomic Double-Credit & Race Protection:** Explicit `BEGIN IMMEDIATE` transactions with `UNIQUE(network, tx_hash)` and conditional `UPDATE ... WHERE status = 'pending'` + `rowcount == 1`.
-- **HMAC-SHA256 Signed Webhooks + SSRF Defense:** Signs `{timestamp}.{raw_body}`, protects against replay (`X-ZeroFee-Timestamp`), retries with exponential backoff, and blocks private/loopback/metadata/redirect SSRF targets.
-- **Hardened Web UI & Hosted Checkout:** Zero `innerHTML`, zero inline JS/CSS, strict CSP, `nosniff`, `X-Frame-Options: DENY`, `Cache-Control: no-store` on `/api/*`.
-- **Production Container:** Multi-stage non-root Dockerfile with `read_only: true`, bound strictly to `127.0.0.1:8080` so Docker never bypasses `ufw`.
+## Quickstart
 
-## Quickstart (3 Steps)
-
-1. Copy `.env.example` to `.env` and set random secrets + your wallet addresses:
-   ```bash
-   cp .env.example .env
-   python -c "import secrets; print(secrets.token_urlsafe(32))"
-   ```
-2. Run via Docker Compose (recommended, behind Nginx/Caddy HTTPS) or directly:
-   ```bash
-   docker compose up -d --build
-   # or locally:
-   pip install -r requirements.txt
-   uvicorn app.main:app --host 127.0.0.1 --port 8080
-   ```
-3. Open `http://127.0.0.1:8080`, enter your `API_KEY`, and connect your bot using `sdk/zerofee_client.py` (see `examples/aiogram_shop_bot.py`).
+```bash
+cp .env.example .env
+python -c "import secrets; print(secrets.token_urlsafe(32))"
+docker compose up -d --build
+# or locally:
+pip install -r requirements.txt
+uvicorn app.main:app --host 127.0.0.1 --port 8080
+```
 
 ## Running Tests
 
 ```bash
-pytest -v
+python -m pytest -v
 ```
-
-Covers integer micro-USDT math, TRC20 unique suffix allocation, 10x concurrent settlement race tests, replay tx-hash blocking, spoofed fake-USDT contract rejection, TON memo matching, HMAC + timestamp replay verification, SSRF blocking, auth `401`/`404`, strict security headers, and static zero-`innerHTML` / zero-`float` checks.
 
 ## License
 

@@ -32,7 +32,6 @@ async def test_settings(tmp_path: pathlib.Path) -> Settings:
         watcher_interval_seconds=60,
         watcher_enabled=False,
         allow_private_webhooks=False,
-        demo_mode=False,
     )
 
 

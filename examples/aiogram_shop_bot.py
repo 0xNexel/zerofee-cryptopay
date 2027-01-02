@@ -1,4 +1,4 @@
-"""Example: Drop-in ZeroFee CryptoPay integration for an aiogram 3 shop bot + FastAPI webhook."""
+"""Example: Drop-in ZeroFee CryptoPay v3.0 integration for an aiogram 3 bot + FastAPI webhook."""
 
 from __future__ import annotations
 
@@ -11,10 +11,10 @@ from fastapi import FastAPI, HTTPException, Request
 
 from sdk.zerofee_client import ZeroFeeClient, verify_webhook_signature
 
-GATEWAY_URL = os.environ["ZEROFEE_URL"]          # e.g. "https://pay.yourdomain.com"
+GATEWAY_URL = os.environ["ZEROFEE_URL"]
 GATEWAY_API_KEY = os.environ["ZEROFEE_API_KEY"]
 WEBHOOK_SECRET = os.environ["ZEROFEE_WEBHOOK_SECRET"]
-PUBLIC_WEBHOOK_URL = os.environ["BOT_WEBHOOK_URL"]  # e.g. "https://bot.yourdomain.com/webhook/zerofee"
+PUBLIC_WEBHOOK_URL = os.environ["BOT_WEBHOOK_URL"]
 BOT_TOKEN = os.environ["BOT_TOKEN"]
 
 gateway = ZeroFeeClient(GATEWAY_URL, GATEWAY_API_KEY)
@@ -22,7 +22,7 @@ bot = Bot(BOT_TOKEN)
 dp = Dispatcher()
 webhook_app = FastAPI()
 
-# Track credited invoices in your real DB with UNIQUE(invoice_id) inside BEGIN IMMEDIATE / FOR UPDATE
+# In production replace with atomic SQL: UPDATE payments SET status='credited' WHERE invoice_id=? AND status='pending'
 CREDITED_INVOICES: set[str] = set()
 
 
@@ -30,20 +30,23 @@ CREDITED_INVOICES: set[str] = set()
 async def cmd_buy(message: types.Message) -> None:
     kb = types.InlineKeyboardMarkup(
         inline_keyboard=[
-            [types.InlineKeyboardButton(text="Оплатить 15 USDT (TON)", callback_data="pay:TON:15.00")],
-            [types.InlineKeyboardButton(text="Оплатить 15 USDT (TRC20)", callback_data="pay:TRC20:15.00")],
+            [types.InlineKeyboardButton(text="990 RUB -> USDT (TON)", callback_data="pay:TON:990")],
+            [types.InlineKeyboardButton(text="990 RUB -> USDT (BEP20)", callback_data="pay:BEP20:990")],
+            [types.InlineKeyboardButton(text="990 RUB -> USDT (TRC20)", callback_data="pay:TRC20:990")],
+            [types.InlineKeyboardButton(text="990 RUB -> TON Native", callback_data="pay:TON_NATIVE:990")],
         ]
     )
-    await message.answer("Выберите сеть оплаты (0% комиссия):", reply_markup=kb)
+    await message.answer("Выберите сеть оплаты (0% комиссия шлюза):", reply_markup=kb)
 
 
 @dp.callback_query(F.data.startswith("pay:"))
 async def cb_create_invoice(call: types.CallbackQuery) -> None:
-    _, network, amount = call.data.split(":")
+    _, network, rub_amount = call.data.split(":")
     invoice = await gateway.create_invoice(
         order_id=f"user:{call.from_user.id}:order_1",
         network=network,
-        amount_usdt=amount,
+        fiat_currency="RUB",
+        fiat_amount=rub_amount,
         description="Подписка Pro (30 дней)",
         webhook_url=PUBLIC_WEBHOOK_URL,
     )
@@ -54,7 +57,7 @@ async def cb_create_invoice(call: types.CallbackQuery) -> None:
     memo_line = f"\nMemo: <code>{invoice['memo']}</code>" if invoice["memo"] else ""
     await call.message.answer(
         f"Счёт создан ({network})\n"
-        f"Сумма к переводу: <b>{invoice['expected_amount_usdt']} USDT</b>\n"
+        f"Сумма: <b>{invoice['expected_amount_usdt']} {invoice['asset']}</b>\n"
         f"Адрес: <code>{invoice['wallet_address']}</code>{memo_line}",
         reply_markup=kb,
         parse_mode="HTML",
@@ -71,17 +74,19 @@ async def zerofee_webhook(request: Request) -> dict[str, str]:
         raise HTTPException(status_code=401, detail="Invalid signature")
 
     event = json.loads(raw_body.decode("utf-8"))
-    invoice_id = event["invoice_id"]
+    if event["event"] == "invoice.partially_paid":
+        return {"status": "partial_recorded"}
+    if event["event"] == "check.claimed":
+        return {"status": "check_claim_logged"}
 
-    # In production, replace with atomic SQL: UPDATE payments SET status='credited' WHERE invoice_id=? AND status='pending'
+    invoice_id = event["invoice_id"]
     if invoice_id in CREDITED_INVOICES:
         return {"status": "duplicate_ignored"}
     CREDITED_INVOICES.add(invoice_id)
 
-    order_id = event["order_id"]  # e.g. "user:123456:order_1"
-    user_id = int(order_id.split(":")[1])
+    user_id = int(event["order_id"].split(":")[1])
     await bot.send_message(
         user_id,
-        f"Оплата {event['amount_usdt']} USDT ({event['network']}) подтверждена! Доступ активирован.",
+        f"Оплата {event['amount_usdt']} {event['asset']} ({event['network']}) подтверждена.",
     )
     return {"status": "ok"}

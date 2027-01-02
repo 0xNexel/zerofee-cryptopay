@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>ZeroFee Pay — Выбор оплаты</title>
+  <link rel="stylesheet" href="/static/fonts/font.css">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <main class="public-shell">
+    <div class="public-card public-card-narrow">
+      <header class="public-head">
+        <div class="brand">
+          <div class="brand-mark">ZF</div>
+          <div>
+            <div class="brand-name">ZeroFee Pay</div>
+            <div class="brand-sub">Прямая оплата без комиссий шлюза</div>
+          </div>
+        </div>
+        <div class="public-head-actions">
+          <button id="theme-toggle" class="btn btn-sm" type="button">Тёмная</button>
+          <span class="badge badge-paid">0%</span>
+        </div>
+      </header>
+
+      <div id="lnk-error" class="public-body hidden">
+        <div id="lnk-error-text" class="alert alert-err">Платёжная ссылка не найдена или отключена.</div>
+      </div>
+
+      <div id="lnk-content" class="public-body hidden">
+        <div>
+          <h1 id="lnk-title" class="auth-title">Оплата</h1>
+          <p id="lnk-desc" class="auth-desc"></p>
+        </div>
+
+        <div id="lnk-fixed-box" class="copy-block hidden">
+          <div class="field-label">К оплате</div>
+          <div id="lnk-fixed-price" class="pay-amount mono">0.00 USDT</div>
+          <div id="lnk-rate-preview" class="pay-sub"></div>
+        </div>
+
+        <form id="lnk-checkout-form">
+          <div id="lnk-open-group" class="field-row hidden">
+            <div class="field">
+              <label for="buyer-amount">Сумма</label>
+              <input id="buyer-amount" type="text" inputmode="decimal" placeholder="10.00">
+            </div>
+            <div class="field">
+              <label for="buyer-currency">Валюта</label>
+              <select id="buyer-currency">
+                <option value="USDT">USDT</option>
+                <option value="RUB">RUB</option>
+                <option value="USD">USD</option>
+                <option value="EUR">EUR</option>
+                <option value="TON">TON</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="field-label">Выберите сеть перевода</span>
+            <div id="net-pills" class="net-choice-grid"></div>
+          </div>
+
+          <div class="field">
+            <label for="promo-input">Промокод (необязательно)</label>
+            <div class="promo-row">
+              <input id="promo-input" type="text" maxlength="32" placeholder="Введите код">
+              <button id="promo-apply-btn" class="btn" type="button">Применить</button>
+            </div>
+            <div id="promo-msg" class="promo-msg hidden"></div>
+          </div>
+
+          <div class="field">
+            <label for="buyer-note">Комментарий или @username</label>
+            <input id="buyer-note" type="text" maxlength="120" placeholder="@username или номер заказа">
+          </div>
+
+          <div id="lnk-submit-err" class="alert alert-err hidden"></div>
+
+          <button id="lnk-submit-btn" type="submit" class="btn btn-primary btn-full">Перейти к оплате</button>
+        </form>
+      </div>
+
+      <footer class="public-foot">
+        <span id="lnk-slug-label" class="mono">/l/...</span>
+        <span id="lnk-rate-source" class="mono">Курс: —</span>
+      </footer>
+    </div>
+  </main>
+
+  <script src="/static/link.js"></script>
+</body>
+</html>

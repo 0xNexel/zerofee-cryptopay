@@ -3,70 +3,101 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ZeroFee CryptoPay — Оплата счёта</title>
+  <meta name="color-scheme" content="light dark">
+  <title>ZeroFee Pay — Оплата счёта</title>
+  <link rel="stylesheet" href="/static/fonts/font.css">
   <link rel="stylesheet" href="/static/styles.css">
 </head>
 <body>
-  <main class="checkout-wrap">
-    <div class="checkout-card">
-      <div class="checkout-head">
+  <main class="public-shell">
+    <div class="public-card">
+      <header class="public-head">
         <div class="brand">
-          <div class="brand-icon" style="width:34px;height:34px;font-size:14px;">ZF</div>
+          <div class="brand-mark">ZF</div>
           <div>
-            <div class="brand-title" style="font-size:17px;">ZeroFee CryptoPay</div>
-            <div class="brand-sub">Прямой перевод без комиссий шлюза</div>
+            <div class="brand-name">ZeroFee Pay</div>
+            <div id="co-sub" class="brand-sub">Прямой перевод без комиссий шлюза</div>
           </div>
         </div>
-        <span id="co-network" class="badge badge-ton">TON</span>
+        <div class="public-head-actions">
+          <button id="lang-toggle" class="btn btn-sm" type="button">EN</button>
+          <button id="theme-toggle" class="btn btn-sm" type="button">Тёмная</button>
+          <span id="co-network" class="net-chip">TON</span>
+        </div>
+      </header>
+
+      <div id="co-error" class="public-body hidden">
+        <div id="co-error-text" class="alert alert-err">Счёт не найден</div>
       </div>
 
-      <div id="co-error" class="checkout-body hidden">
-        <div class="alert alert-err" id="co-error-text">Счёт не найден</div>
-      </div>
-
-      <div id="co-content" class="checkout-body hidden">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
-          <span id="co-desc" style="font-size:14px;font-weight:700;color:var(--text-bright);">Оплата заказа</span>
+      <div id="co-content" class="public-body hidden">
+        <div class="co-header-row">
+          <h1 id="co-desc" class="co-order-title">Оплата заказа</h1>
           <span id="co-status" class="badge badge-pending">Ожидает оплаты</span>
         </div>
 
-        <div class="amount-hero">
-          <div class="amount-caption">Отправьте точную сумму</div>
-          <div id="co-amount" class="amount-number mono">0.00 USDT</div>
-          <button id="copy-amount" class="btn btn-sm" type="button">Скопировать сумму</button>
-        </div>
-
-        <div class="detail-box">
-          <div class="detail-label">Адрес кошелька получателя</div>
-          <div class="detail-row">
-            <span id="co-wallet" class="detail-value">—</span>
-            <button id="copy-wallet" class="btn btn-sm" type="button" style="flex-shrink:0;">Копировать</button>
+        <div id="co-partial-box" class="partial-box hidden">
+          <div class="partial-row">
+            <span id="co-partial-received">Получено: 0.00</span>
+            <span id="co-partial-left">Осталось: 0.00</span>
+          </div>
+          <div class="progress-track">
+            <div id="co-partial-fill" class="progress-fill"></div>
           </div>
         </div>
 
-        <div id="co-memo-box" class="detail-box hidden">
-          <div class="detail-label">Обязательный Memo / Комментарий (TON)</div>
-          <div class="detail-row">
-            <span id="co-memo" class="detail-value" style="color:#22d3ee;font-size:15px;font-weight:800;">—</span>
-            <button id="copy-memo" class="btn btn-sm" type="button" style="flex-shrink:0;">Копировать</button>
+        <div class="pay-hero">
+          <div>
+            <div id="co-amount-caption" class="field-label">К переводу</div>
+            <div id="co-amount" class="pay-amount mono">0.00 USDT</div>
+            <div id="co-fiat-note" class="pay-sub hidden"></div>
+            <div id="co-promo-note" class="pay-sub promo-ok hidden"></div>
+            <div class="pay-actions">
+              <button id="copy-amount" class="btn btn-sm" type="button">Скопировать сумму</button>
+              <a id="tonkeeper-btn" class="btn btn-primary btn-sm hidden" href="#" target="_blank" rel="noopener noreferrer">Открыть в Tonkeeper</a>
+            </div>
+          </div>
+          <div class="qr-box">
+            <img id="qr-img" class="qr-img" alt="QR-код для оплаты" width="142" height="142">
+            <span id="qr-caption" class="qr-label">Сканируйте в кошельке</span>
           </div>
         </div>
 
-        <div id="co-note" class="warn-box"></div>
-
-        <div id="co-paid-box" class="alert alert-ok hidden" style="margin-top:14px;">
-          Платёж подтверждён в блокчейне! Можно закрыть эту страницу.
+        <div class="copy-block">
+          <div id="co-wallet-label" class="field-label">Адрес кошелька получателя</div>
+          <div class="copy-row">
+            <span id="co-wallet" class="copy-value">—</span>
+            <button id="copy-wallet" class="btn btn-sm" type="button">Копировать</button>
+          </div>
         </div>
 
-        <div style="margin-top:14px;">
-          <a id="co-return-link" class="btn btn-primary hidden" href="#">Вернуться в магазин</a>
+        <div id="co-memo-box" class="copy-block copy-block-memo hidden">
+          <div id="co-memo-label" class="field-label">Обязательный Memo / Комментарий</div>
+          <div class="copy-row">
+            <span id="co-memo" class="copy-value copy-value-memo">—</span>
+            <button id="copy-memo" class="btn btn-sm btn-primary" type="button">Копировать</button>
+          </div>
         </div>
+
+        <div id="co-note" class="alert alert-info"></div>
+
+        <div id="co-steps" class="steps-strip">
+          <div class="step-item"><span class="step-num">1.</span><span id="step-1-text">Скопируйте адрес и точную сумму</span></div>
+          <div class="step-item"><span class="step-num">2.</span><span id="step-2-text">Отправьте перевод из вашего кошелька</span></div>
+          <div class="step-item"><span class="step-num">3.</span><span id="step-3-text">Статус обновится автоматически</span></div>
+        </div>
+
+        <div id="co-paid-box" class="alert alert-ok hidden">
+          Платёж подтверждён в блокчейне. Можно закрыть страницу.
+        </div>
+
+        <a id="co-return-link" class="btn btn-primary btn-full hidden" href="#">Вернуться в магазин</a>
       </div>
 
-      <div class="checkout-foot">
+      <footer class="public-foot">
         <span id="co-invoice-id" class="mono">inv_...</span>
         <span id="co-timer" class="mono">Осталось: —</span>
-      </div>
+      </footer>
     </div>
   </main>
 
